@@ -1,0 +1,167 @@
+/* rocket-more-games 1.9.0 (github.com/bekiryanik/rocket-more-games). Do not edit this copy:
+ * change the package and run its install.mjs again. */
+/* More Games bar (js/more-games.js): shared structure and fourteen looks, A–N (F–J: neon, from Tap Lanes; K: comic stickers, from Chase Road; L: sticky notes, from Swing School; M: round stickers, from Boom Tanks; N: mode tiles, from Dummy Archers).
+ * The game places the bar (position, --mg-size) in its own CSS; the looks use
+ * only the bar's own colours, so they sit on any scene.
+ *   <nav class="mg mg-A"> <span class="mg-title"> <a class="mg-game"> <span class="mg-art"> <img> <span class="mg-play"> */
+.mg { --mg-size: 60px; --mg-gap: 10px; --mg-red: #e3201b; --mg-ink: #16171b;
+  display: flex; flex-direction: column; align-items: center; gap: var(--mg-gap); width: max-content;
+  font-family: var(--font, sans-serif); user-select: none; -webkit-user-select: none; }
+.mg-title { display: none; }
+.mg-game { position: relative; display: block; width: var(--mg-size); height: var(--mg-size); color: #fff; text-decoration: none;
+  animation: mg-breathe 2.8s ease-in-out infinite; animation-delay: calc(var(--i, 0) * 0.45s); transition: transform 0.15s; -webkit-touch-callout: none; }
+.mg-game:hover { transform: scale(1.06); }
+.mg-game:active { transform: scale(0.95); }
+.mg-art { position: absolute; inset: 0; display: block; }
+.mg-art img { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+.mg-play { position: absolute; white-space: nowrap; font-weight: 900; font-style: italic; text-transform: uppercase; line-height: 1.15;
+  font-size: max(9px, calc(var(--mg-size) * 0.2)); letter-spacing: 0.02em; pointer-events: none; }
+/* A very light breath, one icon after the other. */
+@keyframes mg-breathe { 0%, 100% { scale: 1; } 50% { scale: 1.05; } }
+@media (prefers-reduced-motion: reduce) { .mg-game { animation: none; } }
+
+/* A · Pist paneli: the menu's asphalt panel with a red/white kerb on top; a red slanted PLAY tab. */
+.mg-A { --mg-gap: 13px; padding: 12px 7px 9px; background: var(--mg-ink); border-radius: 4px; box-shadow: 0 10px 22px rgba(0, 0, 0, 0.45);
+  border-top: 6px solid transparent; background-image: repeating-linear-gradient(90deg, var(--mg-red) 0 10px, #fff 10px 20px);
+  background-size: 100% 6px; background-repeat: no-repeat; background-origin: border-box; }
+.mg-A .mg-art img { border-radius: 3px; }
+.mg-A .mg-play { left: 50%; bottom: -6px; transform: translateX(-50%); padding: 1px 9px; background: var(--mg-red);
+  clip-path: polygon(10% 0, 100% 0, 90% 100%, 0 100%); }
+
+/* B · Eğik kartlar: no panel; each icon a slanted card with a white edge, PLAY on a black strip with a red line. */
+.mg-B { --mg-gap: 9px; }
+.mg-B .mg-game { width: calc(var(--mg-size) * 1.1);
+  filter: drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(0 6px 8px rgba(0, 0, 0, 0.45)); }
+.mg-B .mg-art { clip-path: polygon(12% 0, 100% 0, 88% 100%, 0 100%); }
+.mg-B .mg-play { left: 0; right: 0; bottom: 0; padding: 1px 0 2px; text-align: center; background: rgba(10, 10, 14, 0.78); border-top: 2px solid var(--mg-red); }
+
+/* C · Dama bayrağı: asphalt panel under a chequered strip, a "More Games" title, white-edged icons, a gold PLAY pill. */
+.mg-C { --mg-gap: 13px; padding: 16px 7px 10px; background: var(--mg-ink); border-radius: 4px; box-shadow: 0 10px 22px rgba(0, 0, 0, 0.45);
+  background-image: repeating-linear-gradient(90deg, #fff 0 5px, #111 5px 10px), repeating-linear-gradient(90deg, #111 0 5px, #fff 5px 10px);
+  background-size: 100% 5px, 100% 5px; background-position: 0 0, 0 5px; background-repeat: no-repeat; }
+.mg-C .mg-title { display: block; max-width: calc(var(--mg-size) + 4px); margin-bottom: -4px; text-align: center; color: #fff; font-weight: 900; font-style: italic;
+  text-transform: uppercase; font-size: max(9px, calc(var(--mg-size) * 0.17)); line-height: 1.05; }
+.mg-C .mg-art { border: 2px solid #fff; border-radius: 4px; }
+.mg-C .mg-art img { border-radius: 2px; }
+.mg-C .mg-play { left: 50%; bottom: -8px; transform: translateX(-50%); padding: 0 7px; color: var(--mg-ink); background: #ffd21f; border-radius: 3px;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35); }
+
+/* D · Cam: a see-through dark glass column, rounded icons, a white PLAY pill with a play mark. */
+.mg-D { --mg-gap: 12px; padding: 8px 8px 11px; background: rgba(10, 14, 30, 0.42); border: 1px solid rgba(255, 255, 255, 0.28); border-radius: 14px;
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3); }
+.mg-D .mg-art img { border-radius: 11px; box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.75); }
+.mg-D .mg-play { left: 50%; bottom: -7px; transform: translateX(-50%); padding: 0 8px 0 6px; color: var(--mg-ink); background: #fff; border-radius: 99px;
+  font-style: normal; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35); }
+.mg-D .mg-play::before { content: "▶"; display: inline-block; margin-right: 3px; color: var(--mg-red); font-size: 0.8em; transform: translateY(-0.05em); }
+
+/* E · Yayın şeridi: a black column with a red edge, a red title tab, red-lit icons, PLAY over a dark fade at the bottom. */
+.mg-E { --mg-gap: 9px; padding: 0 7px 8px; background: #0d0e12; border-inline-start: 4px solid var(--mg-red); border-radius: 0 4px 4px 0;
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.45); }
+.mg-E .mg-title { display: block; align-self: stretch; margin: 0 -7px 0; padding: 3px 6px; text-align: center; color: #fff; background: var(--mg-red);
+  font-weight: 900; font-style: italic; text-transform: uppercase; font-size: max(9px, calc(var(--mg-size) * 0.16)); line-height: 1.05;
+  max-width: calc(var(--mg-size) + 14px); }
+.mg-E .mg-art { border-radius: 3px; overflow: hidden; box-shadow: 0 0 0 2px var(--mg-red), 0 0 12px rgba(227, 32, 27, 0.55); }
+.mg-E .mg-play { left: 0; right: 0; bottom: 0; padding: 10px 0 2px; text-align: center; background: linear-gradient(rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.85)); }
+.mg-E .mg-play::before { content: "▶ "; color: var(--mg-red); }
+
+/* --- F–J: neon looks (made for Tap Lanes' night road). Their light is --mg-neon (amber),
+ * a second light --mg-neon2 (cyan), panels in --mg-ink; upright rounded type, no italics. */
+.mg-F, .mg-G, .mg-H, .mg-I, .mg-J { --mg-neon: #ffb21f; --mg-neon2: #4fe3ff; --mg-ink: #15142a; }
+.mg-F .mg-play, .mg-G .mg-play, .mg-H .mg-play, .mg-I .mg-play, .mg-J .mg-play { font-style: normal; letter-spacing: 0.08em; }
+
+/* F · Neon çerçeve: no panel; every icon in a glowing neon frame, PLAY in glowing letters under it. */
+.mg-F { --mg-gap: calc(var(--mg-size) * 0.3 + 6px); }
+.mg-F .mg-art { border-radius: 12px; box-shadow: 0 0 0 2px var(--mg-neon), 0 0 10px var(--mg-neon), 0 0 22px rgba(255, 150, 0, 0.45); }
+.mg-F .mg-art img { border-radius: 12px; }
+.mg-F .mg-play { left: 50%; top: calc(100% + 3px); transform: translateX(-50%); color: #fff3d6;
+  text-shadow: 0 0 6px var(--mg-neon), 0 0 14px rgba(255, 150, 0, 0.7), 0 1px 2px rgba(0, 0, 0, 0.8); }
+
+/* G · Gün batımı: a night panel under a sunset strip (pink to amber), cyan-edged icons, a sunset PLAY tab. */
+.mg-G { --mg-gap: 12px; padding: 13px 7px 11px; background: var(--mg-ink); border-radius: 12px; overflow: visible;
+  background-image: linear-gradient(90deg, #ff3fa4, var(--mg-neon)); background-size: 100% 4px; background-repeat: no-repeat;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1), 0 0 18px rgba(255, 63, 164, 0.28), 0 10px 22px rgba(0, 0, 0, 0.45); }
+.mg-G .mg-art img { border-radius: 9px; box-shadow: 0 0 0 2px var(--mg-neon2), 0 0 9px rgba(79, 227, 255, 0.55); }
+.mg-G .mg-play { left: 50%; bottom: -7px; transform: translateX(-50%); padding: 0 8px; color: #1a0b1f; border-radius: 6px;
+  background: linear-gradient(90deg, #ff3fa4, var(--mg-neon)); box-shadow: 0 0 8px rgba(255, 63, 164, 0.6); }
+
+/* H · Raylar: the road's two glowing rails either side of the column, icons between them, a PLAY pill outlined in neon. */
+.mg-H { --mg-gap: 14px; position: relative; padding: 8px 9px 12px; }
+.mg-H::before, .mg-H::after { content: ""; position: absolute; top: 0; bottom: 0; width: 3px; border-radius: 3px; background: var(--mg-neon);
+  box-shadow: 0 0 6px var(--mg-neon), 0 0 16px rgba(255, 150, 0, 0.55); }
+.mg-H::before { left: 0; } .mg-H::after { right: 0; }
+.mg-H .mg-art img { border-radius: 8px; }
+.mg-H .mg-play { left: 50%; bottom: -8px; transform: translateX(-50%); padding: 0 8px; color: #fff3d6; background: rgba(10, 8, 24, 0.88);
+  border: 1.5px solid var(--mg-neon); border-radius: 99px; box-shadow: 0 0 8px rgba(255, 178, 31, 0.6); text-shadow: 0 0 6px var(--mg-neon); }
+
+/* I · Neon cam: frosted glass with a glowing edge, a spaced-out "More Games" title like the game's logo, round icons, a ▶ PLAY. */
+.mg-I { --mg-gap: 13px; padding: 9px 8px 12px; background: rgba(21, 20, 42, 0.5); border: 1.5px solid rgba(255, 178, 31, 0.8); border-radius: 16px;
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); box-shadow: 0 0 12px rgba(255, 178, 31, 0.45), inset 0 0 12px rgba(255, 178, 31, 0.18); }
+.mg-I .mg-title { display: block; max-width: calc(var(--mg-size) + 6px); margin-bottom: -3px; text-align: center; color: #fff3d6; font-weight: 900;
+  text-transform: uppercase; letter-spacing: 0.16em; font-size: max(8px, calc(var(--mg-size) * 0.14)); line-height: 1.15;
+  text-shadow: 0 0 6px var(--mg-neon), 0 0 14px rgba(255, 150, 0, 0.6); }
+.mg-I .mg-art img { border-radius: 50%; box-shadow: 0 0 0 2px #fff3d6, 0 0 10px rgba(255, 178, 31, 0.7); }
+.mg-I .mg-play { left: 50%; bottom: -7px; transform: translateX(-50%); padding: 0 8px 0 6px; color: var(--mg-ink); background: var(--mg-neon); border-radius: 99px;
+  box-shadow: 0 0 10px rgba(255, 178, 31, 0.8); }
+.mg-I .mg-play::before { content: "▶"; display: inline-block; margin-right: 3px; font-size: 0.8em; transform: translateY(-0.05em); }
+
+/* J · Neon tabela: a dark sign, the title in cyan tube letters, icons ringed in cyan, PLAY in amber tube letters on a dark band. */
+.mg-J { --mg-gap: 12px; padding: 7px 7px 10px; background: #08071a; border-radius: 10px;
+  box-shadow: 0 0 0 1.5px rgba(79, 227, 255, 0.7), 0 0 14px rgba(79, 227, 255, 0.35), 0 10px 22px rgba(0, 0, 0, 0.5); }
+.mg-J .mg-title { display: block; max-width: calc(var(--mg-size) + 6px); text-align: center; color: #dffaff; font-weight: 900; text-transform: uppercase;
+  letter-spacing: 0.06em; font-size: max(9px, calc(var(--mg-size) * 0.16)); line-height: 1.05;
+  text-shadow: 0 0 4px var(--mg-neon2), 0 0 12px var(--mg-neon2); }
+.mg-J .mg-art { border-radius: 8px; overflow: hidden; box-shadow: 0 0 0 2px var(--mg-neon2), 0 0 10px rgba(79, 227, 255, 0.6); }
+.mg-J .mg-play { left: 0; right: 0; bottom: 0; padding: 1px 0 2px; text-align: center; color: #fff3d6; background: rgba(8, 7, 26, 0.82);
+  text-shadow: 0 0 5px var(--mg-neon), 0 0 12px rgba(255, 150, 0, 0.7); }
+
+/* K · Çıkartmalar (Chase Road's comic UI): no panel; each icon a sticker on a white card with a hard
+ * ink edge and an offset shadow, tilted one way then the other; a yellow PLAY tag. Square corners.
+ * Its colours: --mg-line (ink), --mg-card (the card), --mg-tag (the tag). Uses rotate/translate, not
+ * transform, so the hover and the breath stay as they are. */
+.mg-K { --mg-line: #222; --mg-card: #fff; --mg-tag: #ffd21f; --mg-gap: calc(var(--mg-size) * 0.3 + 2px); padding: 4px; }
+.mg-K .mg-art { background: var(--mg-card); border: 3px solid var(--mg-line); box-shadow: 4px 4px 0 var(--mg-line); padding: 3px; rotate: -3deg; }
+.mg-K .mg-game:nth-of-type(even) .mg-art { rotate: 2.5deg; }
+.mg-K .mg-art img { border-radius: 0; }
+.mg-K .mg-play { left: 50%; bottom: -11px; translate: -50% 0; rotate: -4deg; padding: 0 8px; color: var(--mg-line); background: var(--mg-tag);
+  border: 2.5px solid var(--mg-line); box-shadow: 2px 2px 0 var(--mg-line); font-style: normal; }
+
+/* L · Yapışkan notlar (Swing School's chalkboard): no panel; each icon on a sticky note (yellow, pink,
+ * blue), a little crooked, with a strip of tape on top and "Play" in marker on the note's bottom strip; no
+ * title. Its colours: --mg-note1/2/3 (the notes), --mg-tape; the writing in --mg-ink. Uses rotate/translate,
+ * not transform, like K. */
+.mg-L { --mg-note1: #f7e27a; --mg-note2: #f2a7c3; --mg-note3: #9fd3f2; --mg-tape: rgba(255, 255, 255, 0.55);
+  --mg-gap: calc(var(--mg-size) * 0.3 + 10px); padding: 8px 8px calc(var(--mg-size) * 0.3 + 6px); }
+.mg-L .mg-art { inset: -5px -5px calc(var(--mg-size) * -0.3) -5px; padding: 5px 5px calc(var(--mg-size) * 0.3); background: var(--mg-note1);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.35); rotate: -3deg; }
+.mg-L .mg-game:nth-of-type(3n+2) .mg-art { background: var(--mg-note2); rotate: 2.5deg; }
+.mg-L .mg-game:nth-of-type(3n) .mg-art { background: var(--mg-note3); rotate: -1.5deg; }
+.mg-L .mg-art::before { content: ""; position: absolute; left: 50%; top: -6px; width: 46%; height: 11px; translate: -50% 0; rotate: -4deg;
+  background: var(--mg-tape); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15); }
+.mg-L .mg-play { left: 50%; bottom: 1px; translate: -50% 0; color: var(--mg-ink); font-size: max(10px, calc(var(--mg-size) * 0.21));
+  font-style: normal; font-weight: 800; text-transform: none; letter-spacing: 0; }
+
+/* M · Yuvarlak çıkartmalar (Boom Tanks' comic paper UI): no panel; each icon a sticker with rounded
+ * corners, a white edge and an ink line drawn outside the picture (so the picture keeps its full size)
+ * and an offset ink shadow, each tilted its own way; a yellow PLAY tag. Its colours: --mg-line (ink),
+ * --mg-card (the white edge), --mg-tag (the tag); --mg-radius the corners. An upper sticker lies over
+ * the one below, so its tag shows. Uses rotate/translate, not transform, so the hover and the breath
+ * stay as they are. */
+.mg-M { --mg-line: #222; --mg-card: #fff; --mg-tag: #ffd21f; --mg-radius: 8px; --mg-gap: 20px; padding: 6px 4px 10px; }
+.mg-M .mg-game:nth-of-type(1) { z-index: 3; } .mg-M .mg-game:nth-of-type(2) { z-index: 2; } .mg-M .mg-game:nth-of-type(3) { z-index: 1; }
+.mg-M .mg-art { rotate: -5deg; }
+.mg-M .mg-game:nth-of-type(2) .mg-art { rotate: 4deg; }
+.mg-M .mg-game:nth-of-type(3) .mg-art { rotate: -3deg; }
+.mg-M .mg-art img { border-radius: var(--mg-radius); box-shadow: 0 0 0 3px var(--mg-card), 0 0 0 5px var(--mg-line), 3px 3px 0 5px var(--mg-line); }
+.mg-M .mg-play { left: 50%; bottom: -10px; translate: -50% 0; rotate: -4deg; padding: 0 6px; color: var(--mg-line); background: var(--mg-tag);
+  border: 1.5px solid var(--mg-line); border-radius: 4px; box-shadow: 1px 1px 0 var(--mg-line); font-style: normal; }
+
+/* N · Mod karosu (Dummy Archers' crash-test lab menu): each icon in a white tile with a thick ink line and a hard
+   drop shadow, like the game's mode buttons; ▶ PLAY under the picture inside the tile. Colours --mg-line, --mg-card. */
+.mg-N { --mg-line: #1d2022; --mg-card: #fff; --mg-gap: calc(var(--mg-size) * 0.16 + 3px); align-items: stretch; padding: 0 0 3px; }
+.mg-N .mg-game { flex: 0 0 auto; width: auto; min-width: calc(var(--mg-size) + 15px); height: auto; box-sizing: border-box; padding: 5px 5px 4px; background: var(--mg-card); color: var(--mg-line);
+  border: 2.5px solid var(--mg-line); border-radius: 10px; box-shadow: 0 3px 0 var(--mg-line); }
+.mg-N .mg-art { position: relative; inset: auto; display: flex; flex-direction: column; align-items: center; }   /* PLAY sits inside .mg-art, under the picture; a long word widens every tile alike */
+.mg-N .mg-art img { width: var(--mg-size); height: var(--mg-size); border-radius: 6px; }
+.mg-N .mg-play { position: static; display: flex; align-items: center; justify-content: center; gap: 3px; margin-top: 4px; font-style: normal; font-weight: 700;
+  letter-spacing: 0.04em; line-height: 1; font-size: max(8px, calc(var(--mg-size) * 0.21)); }
+.mg-N .mg-play::before { content: ""; flex: 0 0 auto; border-left: 0.6em solid currentColor; border-top: 0.36em solid transparent; border-bottom: 0.36em solid transparent; }
