@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="rg-loader/loader.js?v=b99e7e5.1.39.0"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Dummy Archers</title>
+<link rel="preload" href="assets/fonts/ChakraPetch-700-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/ChakraPetch-600-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css?v=b99e7e5.1.39.0">
+<link rel="stylesheet" href="css/more-games.css?v=b99e7e5.1.39.0">
+</head>
+<body>
+<!-- Loading: the lab wall, the name, a yellow-black striped bar and the percent while the scripts come in
+     (Yükleme 1 Şeritli Çubuk on designs/screen-ux.html). js/main.js lifts it once the game has drawn. -->
+<div id="loader" dir="ltr">
+  <h1 class="ld-t"><i></i>DUMMY ARCHERS<i></i></h1>
+  <div class="ld-bar"><i id="ld-fill"></i></div>
+  <span class="ld-pc" id="ld-pc"></span>
+  <span class="ld-br"><small>© Made by</small><img src="assets/rocket-games-logo.png" alt="Rocket Games" width="523" height="171"></span>
+  <i class="ld-floor"></i>
+</div>
+<script>
+  // Counts the scripts as they load; the bar never goes back and stops short of full until the game is up
+  (function () {
+    var done = 0, shown = 0, el = document.getElementById('ld-fill'), pc = document.getElementById('ld-pc');
+    var lang = 'en';
+    try { lang = (JSON.parse(localStorage.getItem('rg-dummy-archers-v1')) || {}).lang || navigator.language || 'en'; } catch (e) {}
+    var tr = /^tr/.test(lang);
+    function show(k) {
+      shown = Math.max(shown, Math.min(1, k));
+      var n = Math.round(shown * 100);
+      el.style.width = n + '%';
+      pc.textContent = tr ? '%' + n : n + '%';
+    }
+    show(0.05);
+    // Every script that has finished downloading moves the bar (the browser fetches them side by side)
+    var got = {};
+    function count(name) {
+      if (!/\/js\/.*\.js/.test(name) || got[name]) return;
+      got[name] = 1;
+      done++;
+      var all = Math.max(45, document.querySelectorAll('script[src]').length);
+      show(0.05 + 0.85 * done / all);
+    }
+    try {
+      new PerformanceObserver(function (l) { l.getEntries().forEach(function (e) { count(e.name); }); }).observe({ type: 'resource', buffered: true });
+    } catch (e) {}
+    document.addEventListener('load', function (e) { if (e.target && e.target.tagName === 'SCRIPT') count(e.target.src); }, true);
+    window.RGLoader = {
+      done: function () {
+        var box = document.getElementById('loader');
+        if (!box) return;
+        show(1);
+        setTimeout(function () { box.classList.add('out'); }, 180);
+        setTimeout(function () { box.remove(); }, 650);
+      },
+    };
+  })();
+</script>
+<div id="stage">
+  <canvas id="game"></canvas>
+  <div id="ui">
+    <!-- On the player's side: a finger presses behind the archer, pulls back and lets go (no shot arrow since 2026-11-30)
+         (user 2026-11-24). Placed on the bow by ui.js; on the menu and at each 1P Endless start, every time (2026-11-30). -->
+    <div class="pull-hint" id="pull-hint" aria-hidden="true" hidden><i class="ph-trail"></i><i class="ph-dot"></i></div>
+    <!-- Always on top of the scene -->
+    <div class="money" id="money" dir="ltr"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="#6b7680" d="M12 1.6 21 6.8v10.4l-9 5.2-9-5.2V6.8z"/><circle cx="12" cy="12" r="4.4" fill="#e7eaec"/></svg><b id="money-n">0</b><button type="button" class="plus" id="earn" data-i18n-aria="earn">+</button></div>
+
+    <!-- Menu: the live scene with a thin layer on top. Press and pull anywhere else starts the run with that shot. -->
+    <div class="screen" id="menu" hidden>
+      <h1 class="title" dir="ltr">DUMMY ARCHERS</h1>
+      <div class="best-line"><span data-i18n="best"></span> <b id="menu-best" dir="ltr">0</b></div>
+      <button type="button" class="icon-btn" id="menu-settings" data-i18n-aria="settings"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.5 7.5 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.5 7.5 0 0 0-1.700-1L15 3.500h-4L10.700 6a7.500 7.500 0 0 0-1.700 1l-2.400-1-2 3.400 2 1.600a7.500 7.500 0 0 0 0 2l-2 1.600 2 3.400 2.400-1a7.500 7.500 0 0 0 1.700 1l.3 2.500h4l.3-2.500a7.500 7.500 0 0 0 1.700-1l2.400 1 2-3.400zM13 15a3 3 0 1 1 0-6 3 3 0 0 1 0 6z" transform="translate(-1 0)"/></svg></button>
+      <button type="button" class="icon-btn" id="go-lb" data-action="leaderboard" data-i18n-aria="lbTile" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8.5 9h7v12h-7zM2 13h5.5v8H2zm14.5 2H22v6h-5.5zM12 1.8l1.3 2.6 2.9.4-2.1 2 .5 2.9-2.6-1.4-2.6 1.4.5-2.9-2.1-2 2.9-.4z"/></svg></button>
+      <div class="tap"><div class="hand"></div><b data-i18n="tapStart"></b><span data-i18n="howTo"></span></div>
+      <div class="strip" dir="ltr">
+        <button type="button" class="tile" id="go-one"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="6" r="3.6" fill="currentColor"/><path fill="currentColor" d="M4.5 21.5c0-4.600 3.400-8 7.500-8s7.500 3.400 7.500 8z"/></svg><span data-i18n="endless1"></span></button>
+        <button type="button" class="tile" id="go-pvp"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 3l9.500 9.500-2 2L2 5V3zm16 0h2v2l-4.500 4.500-2-2zM5 14l5 5-1.500 1.500-1.800-1.800L4 21.500 2.500 20l2.800-2.700-1.800-1.800zm14 0 1.500 1.500-1.800 1.800 2.800 2.700L20 21.500l-2.700-2.800-1.800 1.800L14 19z"/></svg><span data-i18n="pvp2"></span></button>
+        <button type="button" class="tile" id="go-two"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.6" d="M7 7.500a4.500 4.500 0 1 0 0 9c4 0 6-9 10-9a4.500 4.500 0 1 1 0 9c-4 0-6-9-10-9z"/></svg><span data-i18n="endless2"></span></button>
+        <button type="button" class="tile" id="go-locker"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3.5 3h17l2 6a3.5 3.5 0 0 1-7 0 3.5 3.5 0 0 1-7 0 3.5 3.5 0 0 1-7 0z"/><path fill="currentColor" fill-rule="evenodd" d="M3.5 14h17v7h-17zM10 16h4v5h-4z"/></svg><span data-i18n="locker"></span></button>
+      </div>
+      <a data-rgb class="brand brand-link" data-place="menu" href="https://www.rocketgames.io/" target="_blank" rel="noopener"><span class="brand-credit" dir="ltr">© Made by</span><img src="assets/rocket-games-logo.png" alt="Rocket Games" width="523" height="171"></a>
+    </div>
+
+    <!-- In play -->
+    <div class="screen" id="hud" hidden>
+      <div class="score-line" id="hud-run"><b id="hud-test" dir="ltr"></b> <i dir="ltr">/ <span id="hud-best">0</span></i></div>
+      <div class="pips" id="hud-pips" dir="ltr"></div>
+      <!-- The duel's score: each player's tag, a mark for every round won (three wins), the score between -->
+      <div class="vs-line" id="hud-vs" dir="ltr" hidden><span class="vs-tag" data-i18n="tag1"></span><span class="vs-pips" id="vs-pips1"></span><b id="vs-n">0 - 0</b><span class="vs-pips" id="vs-pips2"></span><span class="vs-tag p2" data-i18n="tag2"></span></div>
+      <div class="boss-bar" id="boss-bar" hidden><span id="boss-name"></span><div class="boss-track"><div class="boss-fill" id="boss-fill"></div></div></div>
+      <div class="intro" id="intro" hidden><b id="intro-title" dir="ltr"></b><span class="badge" id="intro-new"></span><small id="intro-tip"></small></div>
+      <!-- The duel's controls as keycaps over each player's head, round 1 only (Tuş Kapakları, layout 2 of
+           designs/pvp-controls.html, 40% smaller; user 2026-11-24). Filled and placed by ui.js. -->
+      <div class="dkeys" id="dkeys" hidden><div class="dk p1" id="dk0" dir="ltr"></div><div class="dk p2" id="dk1" dir="ltr"></div><div class="dk dj p1" id="dj0" dir="ltr"></div><div class="dk dj p2" id="dj1" dir="ltr"></div></div>
+      <button type="button" class="icon-btn" id="pause-btn" data-i18n-aria="pause"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 4h4v16H7zM13 4h4v16h-4z"/></svg></button>
+      <div class="hint" id="hint" hidden></div>
+      <div class="quiver" id="quiver" dir="ltr" hidden></div>
+      <!-- the duel's arrow pick, in the middle of the screen, two to a row (user 2026-11-28) -->
+      <div class="duelpick" id="duelpick" hidden><div class="dp-hd"><b class="dp-title" id="dp-title"></b><span class="dp-lg" id="dp-lg"></span></div><div class="dp-cols" id="dp-cols"></div><div class="dp-ft"><button type="button" class="dp-go" id="dp-go" hidden></button></div></div>
+    </div>
+
+    <!-- Continue offer: a small card in the middle with a countdown ring on its top edge; only an ad brings the
+         player back (never bolts), once a run. (Continue offer 1 on designs/screen-ux.html) -->
+    <div class="screen" id="revive" hidden>
+      <div class="rv-card">
+        <span class="rv-ring" id="rv-ring" dir="ltr"><b id="rv-n">5</b></span>
+        <b class="rv-q" data-i18n="reviveQ"></b>
+        <button type="button" class="btn primary rv-go" id="rv-go"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3" fill="currentColor"/><path fill="#ffd60a" d="M10 8.5v7l6-3.5z"/></svg><span data-i18n="reviveGo"></span></button>
+        <button type="button" class="rv-no" id="rv-no" data-i18n="reviveNo"></button>
+      </div>
+    </div>
+
+    <!-- The + beside the bolts: first this card says what the ad gives, the ad plays only from its button
+         (user 2026-11-24; before, the + played the ad at once). Like the continue card: a badge on the top edge. -->
+    <div class="screen" id="earnbox" hidden>
+      <div class="rv-card eb-card">
+        <span class="rv-ring eb-badge" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path fill="#6b7680" d="M12 1.6 21 6.8v10.4l-9 5.2-9-5.2V6.8z"/><circle cx="12" cy="12" r="4.4" fill="#e7eaec"/></svg></span>
+        <button type="button" class="eb-x" id="eb-x" data-i18n-aria="close">×</button>
+        <b class="rv-q" data-i18n="ebTitle"></b>
+        <span class="eb-amt" dir="ltr">+<b id="eb-n">30</b><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="#6b7680" d="M12 1.6 21 6.8v10.4l-9 5.2-9-5.2V6.8z"/><circle cx="12" cy="12" r="4.4" fill="#e7eaec"/></svg></span>
+        <span class="eb-sub" id="eb-sub"></span>
+        <button type="button" class="btn primary rv-go" id="eb-go"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3" fill="currentColor"/><path fill="#ffd60a" d="M10 8.5v7l6-3.5z"/></svg><span data-i18n="ebWatch"></span></button>
+        <button type="button" class="rv-no" id="eb-no" data-i18n="ebNo"></button>
+      </div>
+    </div>
+
+    <!-- The run is over -->
+    <!-- Result: a rubber stamp up on the empty wall (red, or yellow for a new record), the bolts of the run tagged on
+         its corner, the best test in a pill over one clear button to go again; all of it above the floor stripe.
+         A tap anywhere else goes again too. (Layout 9 Bilgi Hapı on designs/screen-ux.html)
+         When the run earned bolts and an ad can play, a strip over the button offers to double them
+         (×2 cıvata 3 Teklif Şeridi); the best pill then moves to the top-left corner. -->
+    <div class="screen" id="fail" hidden>
+      <div class="f-hold">
+        <div class="f-stamp"><small id="fail-top"></small><b id="fail-score" dir="ltr"></b></div>
+        <span class="f-bolts" id="fail-bolts" dir="ltr"><span id="fail-bolts-n"></span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 1.6 21 6.8v10.4l-9 5.2-9-5.2V6.8z"/><circle cx="12" cy="12" r="4.4" fill="#ffd60a"/></svg></span>
+      </div>
+      <div class="f-foot">
+        <span class="f-best"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 2.5h12v2h3.5V8a4.5 4.5 0 0 1-4.6 4.5A6 6 0 0 1 13 15.9V18.5h3.5V21.5h-9V18.5H11v-2.6A6 6 0 0 1 7.1 12.5 4.5 4.5 0 0 1 2.5 8V4.5H6zm0 4H4.5V8a2.5 2.5 0 0 0 1.7 2.4A6 6 0 0 1 6 9zm12 0V9a6 6 0 0 1-.2 1.4A2.5 2.5 0 0 0 19.5 8V6.5z"/></svg><span id="fail-best-label"></span> <b id="fail-best" dir="ltr">0</b></span>
+        <div class="f-x2" id="f-x2" hidden><span class="f-x2-t" data-i18n="x2Title"></span><span class="f-x2-calc" dir="ltr"><s id="x2-from"></s><b id="x2-to"></b><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 1.6 21 6.8v10.4l-9 5.2-9-5.2V6.8z"/><circle cx="12" cy="12" r="4.4" fill="#fff"/></svg></span><button type="button" class="btn primary f-x2-go" id="x2-go"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3" fill="currentColor"/><path fill="#ffd60a" d="M10 8.5v7l6-3.5z"/></svg><span data-i18n="x2Watch"></span></button></div>
+        <div class="f-row">
+          <button type="button" class="icon-btn f-ib" id="fail-menu" data-i18n-aria="menu"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3 2 11.5h3V21h5.5v-6h3v6H19v-9.5h3z"/></svg></button>
+          <button type="button" class="btn primary" id="fail-again"><span data-i18n="tryAgain"></span></button>
+          <button type="button" class="icon-btn f-ib" id="fail-locker" data-i18n-aria="locker"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3.5 3h17l2 6a3.5 3.5 0 0 1-7 0 3.5 3.5 0 0 1-7 0 3.5 3.5 0 0 1-7 0z"/><path fill="currentColor" fill-rule="evenodd" d="M3.5 14h17v7h-17zM10 16h4v5h-4z"/></svg></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- The duel is over: the winner's stamp with the score (yellow for player 1, orange for player 2),
+         then a rematch or the menu -->
+    <div class="screen" id="vsend" hidden>
+      <div class="f-hold"><div class="f-stamp vs-stamp" id="vs-stamp"><small id="vs-top"></small><b id="vs-score" dir="ltr"></b></div></div>
+      <div class="f-foot">
+        <div class="f-row">
+          <button type="button" class="icon-btn f-ib" id="vs-menu" data-i18n-aria="menu"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3 2 11.5h3V21h5.5v-6h3v6H19v-9.5h3z"/></svg></button>
+          <button type="button" class="btn primary" id="vs-again"><span data-i18n="rematch"></span></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- A boss down: one of three, shown on the dummy -->
+    <!-- Each one is a tag on the player's dummy, tied by a line to the part it changes -->
+    <div class="screen" id="perks" hidden>
+      <svg class="pk-lines" id="pk-lines" aria-hidden="true"></svg>
+      <div class="pk-head"><h2 class="pk-title" data-i18n="pkTitle"></h2><div class="pk-sub" data-i18n="pkSub"></div></div>
+      <div class="pk-cards" id="pk-cards"></div>
+    </div>
+
+    <!-- Pause: a menu down the left side, the frozen room stays in view on the right (screen UX 2 on the pause page) -->
+    <!-- Pause: a compact card in the middle (Pause 14 Orta Kart on designs/screen-ux.html): the title, DEVAM, and
+         restart / menu / settings as three round buttons at equal spacing. The room stays in view behind a light veil. -->
+    <div class="screen" id="pause" hidden>
+      <div class="p-card">
+        <h2 class="p-title" data-i18n="paused"></h2>
+        <button type="button" class="btn primary" id="p-resume"><span data-i18n="resume"></span></button>
+        <div class="p-row">
+        <button type="button" class="p-rb" id="p-restart"><span class="p-ib"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" d="M19 12a7 7 0 1 1-2.05-4.95"/><path fill="currentColor" d="M20.5 3.5v6.5H14z"/></svg></span><span data-i18n="restart"></span></button>
+        <button type="button" class="p-rb" id="p-menu"><span class="p-ib"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3 2 11.5h3V21h5.5v-6h3v6H19v-9.5h3z"/></svg></span><span data-i18n="menu"></span></button>
+        <button type="button" class="p-rb" id="p-settings"><span class="p-ib"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.5 7.5 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.5 7.5 0 0 0-1.7-1L15 3.5h-4L10.7 6a7.5 7.5 0 0 0-1.7 1l-2.4-1-2 3.4 2 1.6a7.5 7.5 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7.5 7.5 0 0 0 1.7 1l.3 2.5h4l.3-2.5a7.5 7.5 0 0 0 1.7-1l2.4 1 2-3.4zM13 15a3 3 0 1 1 0-6 3 3 0 0 1 0 6z" transform="translate(-1 0)"/></svg></span><span data-i18n="settings"></span></button>
+        </div>
+      </div>
+      <a data-rgb class="brand brand-link" data-place="pause" href="https://www.rocketgames.io/" target="_blank" rel="noopener"><span class="brand-credit" dir="ltr">© Made by</span><img src="assets/rocket-games-logo.png" alt="Rocket Games" width="523" height="171"></a>
+    </div>
+
+    <!-- Armour for bolts, filled in by locker.js -->
+    <!-- Leaderboard: the 1-player endless run's daily, weekly and all-time boards (Rocket Leaderboard). Like the
+         locker: back, title and the three periods on top, the list in a white card (your row yellow), your name
+         under it. (Leaderboard 1 Pano on designs/screen-ux.html) Since 2026-11-24 (user) all of it sits in a card in the
+         middle, over the menu's scene under a veil; a tap on the veil closes it. -->
+    <div class="screen" id="lb" hidden>
+      <div class="lb-card">
+      <div class="lk-bar">
+        <button type="button" class="lk-back" id="lb-back"><span class="lk-chev" aria-hidden="true">‹</span> <span data-i18n="back"></span></button>
+        <h2 class="lk-title lb-title"><i class="lb-mark" aria-hidden="true"></i><span data-i18n="lbTile"></span></h2>
+        <div class="lk-tabs" id="lb-tabs"><button type="button" data-period="daily" class="on" data-i18n="lbDaily"></button><button type="button" data-period="weekly" data-i18n="lbWeekly"></button><button type="button" data-period="all" data-i18n="lbAll"></button></div>
+        <span class="lb-reset" id="lb-reset"></span>
+      </div>
+      <div class="lb-body">
+        <aside class="lb-side">
+          <div class="lb-mine" id="lb-mine"><span class="lb-cap" id="lb-mine-cap"></span><b class="lb-big" id="lb-mine-rank" dir="ltr">-</b><b class="lb-mine-sc" id="lb-mine-sc" dir="ltr"></b></div>
+          <div class="lb-next" id="lb-next" hidden><span class="lb-cap" data-i18n="lbNextUp"></span><div class="lb-who"><span class="lb-rk" id="lb-next-rk" dir="ltr"></span><span class="nm" id="lb-next-nm"></span><b class="sc" id="lb-next-sc" dir="ltr"></b></div><div class="lb-race"><i id="lb-race"></i></div><span class="lb-go"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 4l7 8h-4.5v8h-5v-8H5z"/></svg><span id="lb-go"></span></span></div>
+        </aside>
+        <div class="lb-main">
+          <ol class="lb-list" id="lb-list"></ol>
+          <form class="lb-form" id="lb-form"><label class="lb-lbl" for="lb-name" data-i18n="lbName"></label><input id="lb-name" maxlength="16" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"><button type="submit" class="btn lb-save" id="lb-save" data-i18n="lbSave"></button><span class="lb-msg" id="lb-msg"></span></form>
+        </div>
+      </div>
+      </div>
+    </div>
+
+    <!-- The shop: a sheet over the bottom of the menu (layout 2 of designs/shop-sheet.html); the scene above it shows
+         the player wearing what is picked, a tap there closes it -->
+    <div class="screen" id="locker" hidden>
+      <div class="ss-veil" id="lk-veil"></div>
+      <div class="ss-pill" id="lk-pill" hidden></div>
+      <div class="ss-sheet" id="lk-sheet">
+        <!-- user 2026-11-24: back and the bolts on the left, the armour and arrow tabs on the right -->
+        <aside class="ss-rail">
+          <div class="ss-top"><button type="button" class="ss-back" id="lk-back"><span class="lk-chev" aria-hidden="true">‹</span><span data-i18n="back"></span></button><span class="ss-money" id="lk-money" dir="ltr"></span></div>
+          <div class="ss-list" id="lk-list"></div>
+        </aside>
+        <section class="ss-main">
+          <div class="ss-head"><span class="ss-hd" id="lk-head"></span><div class="ss-tabs"><button type="button" id="lk-tab-armor" class="on" data-i18n="armorTab"></button><button type="button" id="lk-tab-arrows" data-i18n="arrowsTab"></button><button type="button" id="lk-tab-bows" data-i18n="bowsTab"></button><button type="button" id="lk-tab-up" data-i18n="upTab"></button></div></div>
+          <div class="ss-grid" id="lk-grid"></div>
+          <div class="ss-go" id="lk-go"></div>
+        </section>
+      </div>
+    </div>
+
+    <div class="screen dim" id="settings" hidden>
+      <div class="sheet" id="s-main">
+        <h2 class="panel-title" data-i18n="settings"></h2>
+        <label class="setting"><span data-i18n="sounds"></span><input type="checkbox" id="s-sounds"></label>
+        <label class="setting"><span data-i18n="music"></span><input type="checkbox" id="s-music"></label>
+        <label class="setting" id="s-vib-row"><span data-i18n="vibration"></span><input type="checkbox" id="s-vib"></label>
+        <label class="setting"><span data-i18n="reduceMotion"></span><input type="checkbox" id="s-motion"></label>
+        <div class="setting"><span data-i18n="language"></span><button type="button" class="lang-now" id="s-lang"><span class="lang-nm" id="s-lang-name"></span><span class="lang-chev" aria-hidden="true"></span></button></div>
+        <a data-rgb class="setting" id="s-privacy" href="https://www.cursora.com/privacy-policy.html" target="_blank" rel="noopener"><span data-i18n="privacy"></span><span aria-hidden="true">›</span></a>
+        <button type="button" class="setting danger" id="s-reset"><span data-i18n="reset"></span></button>
+        <div class="confirm" id="s-confirm" hidden>
+          <p data-i18n="resetAsk"></p>
+          <div class="row">
+            <button type="button" class="btn ghost" id="s-no" data-i18n="cancel"></button>
+            <button type="button" class="btn danger" id="s-yes" data-i18n="resetYes"></button>
+          </div>
+        </div>
+        <button type="button" class="btn primary" id="s-close" data-i18n="close"></button>
+      </div>
+      <!-- Language: the same white card turns into the twelve languages (variant 1 of designs/lang-pick.html) -->
+      <div class="sheet lang-sheet" id="s-langs" hidden>
+        <div class="lang-head"><button type="button" class="lang-back" id="s-lang-back" data-i18n-aria="back"></button><h2 class="panel-title" data-i18n="language"></h2></div>
+        <div class="lang-grid" id="s-lang-grid"></div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast" hidden></div>
+  </div>
+  <div id="rotate-block" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2.500" fill="none" stroke="currentColor" stroke-width="2"/><path fill="none" stroke="currentColor" stroke-width="2" d="M2.500 14a8 8 0 0 0 5 5.500M21.500 10a8 8 0 0 0-5-5.500"/></svg><b data-i18n="rotatePlay"></b></div>
+</div>
+<script src="js/vendor/planck-1.5.0.min.js?v=b99e7e5.1.39.0"></script>
+<script src="js/config.js?v=b99e7e5.1.39.0"></script>
+<script src="js/storage.js?v=b99e7e5.1.39.0"></script>
+<script src="js/i18n.js?v=b99e7e5.1.39.0"></script>
+<script src="js/lang/en.js?v=b99e7e5.1.39.0"></script>
+<script src="js/lang/es.js?v=b99e7e5.1.39.0"></script>
+<script src="js/lang/pt.js?v=b99e7e5.1.39.0"></script>
+<script src="js/lang/fr.js?v=b99e7e5.1.39.0"></script>
+<script src="js/lang/de.js?v=b99e7e5.1.39.0"></script>
+<script src="js/lang/it.js?v=b99e7e5.1.39.0"></script>
+<script src="js/lang/tr.js?v=b99e7e5.1.39.0"></script>
+<script src="js/lang/ru.js?v=b99e7e5.1.39.0"></script>
+<script src="js/lang/zh.js?v=b99e7e5.1.39.0"></script>
+<script src="js/lang/ja.js?v=b99e7e5.1.39.0"></script>
+<script src="js/lang/ko.js?v=b99e7e5.1.39.0"></script>
+<script src="js/lang/ar.js?v=b99e7e5.1.39.0"></script>
+<script src="js/theme.js?v=b99e7e5.1.39.0"></script>
+<script src="js/physics.js?v=b99e7e5.1.39.0"></script>
+<script src="js/audio.js?v=b99e7e5.1.39.0"></script>
+<script src="js/music.js?v=b99e7e5.1.39.0"></script>
+<script src="js/armor.js?v=b99e7e5.1.39.0"></script>
+<script src="js/armor-looks.js?v=b99e7e5.1.39.0"></script>
+<script src="js/perks.js?v=b99e7e5.1.39.0"></script>
+<script src="js/quiver.js?v=b99e7e5.1.39.0"></script>
+<script src="js/upgrades.js?v=b99e7e5.1.39.0"></script>
+<script src="js/bows.js?v=b99e7e5.1.39.0"></script>
+<script src="js/packs.js?v=b99e7e5.1.39.0"></script>
+<script src="js/fx.js?v=b99e7e5.1.39.0"></script>
+<script src="js/fx2.js?v=b99e7e5.1.39.0"></script>
+<script src="js/fx4.js?v=b99e7e5.1.39.0"></script>
+<script src="js/fx5.js?v=b99e7e5.1.39.0"></script>
+<script src="js/fx6.js?v=b99e7e5.1.39.0"></script>
+<script src="js/feel.js?v=b99e7e5.1.39.0"></script>
+<script src="js/ragdoll.js?v=b99e7e5.1.39.0"></script>
+<script src="js/archer.js?v=b99e7e5.1.39.0"></script>
+<script src="js/arrows.js?v=b99e7e5.1.39.0"></script>
+<script src="js/gadgets.js?v=b99e7e5.1.39.0"></script>
+<script src="js/gadgets2.js?v=b99e7e5.1.39.0"></script>
+<script src="js/gadgets3.js?v=b99e7e5.1.39.0"></script>
+<script src="js/apples.js?v=b99e7e5.1.39.0"></script>
+<script src="js/ai.js?v=b99e7e5.1.39.0"></script>
+<script src="js/props.js?v=b99e7e5.1.39.0"></script>
+<script src="js/obstacles.js?v=b99e7e5.1.39.0"></script>
+<script src="js/rooms.js?v=b99e7e5.1.39.0"></script>
+<script src="js/game.js?v=b99e7e5.1.39.0"></script>
+<script src="js/arrow-models.js?v=b99e7e5.1.39.0"></script>
+<script src="js/arrow-models-2.js?v=b99e7e5.1.39.0"></script>
+<script src="js/arrow-models-3.js?v=b99e7e5.1.39.0"></script>
+<script src="js/arrow-models-4.js?v=b99e7e5.1.39.0"></script>
+<script src="js/arrow-models-5.js?v=b99e7e5.1.39.0"></script>
+<script src="js/arrow-models-6.js?v=b99e7e5.1.39.0"></script>
+<script src="js/render.js?v=b99e7e5.1.39.0"></script>
+<script src="js/input.js?v=b99e7e5.1.39.0"></script>
+<script src="js/locker.js?v=b99e7e5.1.39.0"></script>
+<script src="js/strip.js?v=b99e7e5.1.39.0"></script>
+<script src="js/ui.js?v=b99e7e5.1.39.0"></script>
+<script src="js/ads.js?v=b99e7e5.1.39.0"></script>
+<script src="js/ads-provider.js?v=b99e7e5.1.39.0"></script>
+<script src="js/more-games.js?v=b99e7e5.1.39.0"></script>
+<script src="js/rg-leaderboard.js?v=b99e7e5.1.39.0"></script>
+<script src="js/leaderboard.js?v=b99e7e5.1.39.0"></script>
+<script src="js/main.js?v=b99e7e5.1.39.0"></script>
+</body>
+</html>
